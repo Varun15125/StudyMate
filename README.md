@@ -1,4 +1,4 @@
-# StudyMate AI
+ÿþ# StudyMate AI
 
 StudyMate AI is a study companion web app with account registration and login, a dashboard, an AI study assistant, document and study-plan screens, and profile settings.
 
@@ -68,7 +68,7 @@ Run these commands from the corresponding `backend` or `frontend` directory:
 
 | Command | Description |
 | --- | --- |
-| `npm run dev` | Start the development server (Nodemon for the backend, Vite for the frontend) |
+| `npm run dev` | Start the development server (Nodemon for the backend, Vite for the frontend|
 | `npm start` | Start the backend in production mode |
 | `npm run build` | Build the frontend for production |
 | `npm run preview` | Preview the production frontend build |
@@ -94,4 +94,4 @@ The AI endpoint accepts JSON such as `{"question":"Explain photosynthesis"}` and
 - **MongoDB connection fails:** Check that MongoDB is running and `MONGODB_URI` is correct.
 - **Browser reports a CORS error:** Set `CLIENT_URL` to the exact origin serving the frontend, including its scheme and port.
 - **AI request fails:** Check that `GROQ_API_KEY` is valid and that the provider is available. Provider rate limits or temporary outages can cause requests to fail; try again later.
-- **Frontend cannot reach the API:** Confirm the backend is running and `VITE_API_URL` points to its `/api` base URL. Restart Vite after changing frontend environment variables.
+- **Frontend cannot reach the API:** Confirm the backend is running and `VITE_API_URL` points to its `/api` base URL. Restart Vite after changing frontend environment variables.
