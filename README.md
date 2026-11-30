@@ -1,26 +1,27 @@
-ÿþ# StudyMate AI
+ï»¿# StudyMate AI
 
-StudyMate AI is a study companion web app with account registration and login, a dashboard, an AI study assistant, document and study-plan screens, and profile settings.
+StudyMate AI is a study companion web app with account registration and sign-in, a dashboard, an AI tutor, document tools, study plans, and profile settings. It is built with React and Vite on the frontend and Node.js, Express, and MongoDB on the backend.
 
-## Tech stack
+## Technology
 
-- Frontend: React, Vite, React Router
-- Backend: Node.js, Express
-- Database: MongoDB with Mongoose
-- AI: Groq API
+- Frontend: React 19, Vite, React Router, Tailwind CSS
+- Backend: Node.js, Express 5, MongoDB with Mongoose
+- AI providers: Google Gemini and Groq SDKs
 
-## Prerequisites
+## Requirements
 
-- Node.js 22 or later
-- npm
-- A MongoDB database
-- A Groq API key
+- Node.js 22 or newer and npm
+- A MongoDB connection string
+- A Gemini API key for the AI tutor
+- Groq API key if using features configured to use Groq
 
 ## Setup
 
+Open two terminals from the repository root.
+
 ### 1. Configure the backend
 
-Create `backend/.env` with the following values:
+Create `backend/.env`:
 
 ```env
 PORT=5000
@@ -30,11 +31,12 @@ MONGODB_URI=mongodb://127.0.0.1:27017/studymate
 JWT_SECRET=replace-with-a-long-random-secret
 JWT_EXPIRES_IN=1d
 GROQ_API_KEY=your-groq-api-key
+GEMINI_API_KEY=your-gemini-api-key
 ```
 
-Use your MongoDB connection string if MongoDB is hosted remotely. Keep API keys and secrets private; do not commit `.env` files.
+Use your own MongoDB URI and provider keys. Keep `.env` files private and do not commit secrets.
 
-Install dependencies and start the backend:
+Install dependencies and start the API:
 
 ```bash
 cd backend
@@ -42,7 +44,7 @@ npm install
 npm run dev
 ```
 
-The API starts on `http://localhost:5000` by default.
+The API listens on `http://localhost:5000` by default. Check `http://localhost:5000/api/health` to confirm it is running.
 
 ### 2. Configure the frontend
 
@@ -52,7 +54,7 @@ Create `frontend/.env`:
 VITE_API_URL=http://localhost:5000/api
 ```
 
-Install dependencies and start the Vite development server in a separate terminal:
+Then install dependencies and start Vite:
 
 ```bash
 cd frontend
@@ -60,38 +62,39 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite (usually `http://localhost:5173`).
+Open the local URL printed by Vite, usually `http://localhost:5173`. Keep the backend running in its terminal as well. The frontend sends credentialed requests to the API, so `CLIENT_URL` must match the frontend origin.
+
+## API routes
+
+All API endpoints are under `/api`.
+
+| Method | Route | Purpose |
+| --- | --- | --- |
+| `GET` | `/health` | API health check |
+| `POST` | `/auth/register` | Register an account |
+| `POST` | `/auth/login` | Sign in |
+| `POST` | `/auth/logout` | Sign out |
+| `GET` | `/auth/profile` | Get the signed-in user's profile (requires authentication) |
+| `POST` | `/ai/ask` | Ask the AI tutor (requires authentication) |
+
+Authentication uses an HTTP-only cookie. Send requests with credentials enabled when calling protected routes from a browser.
 
 ## Available scripts
 
-Run these commands from the corresponding `backend` or `frontend` directory:
+Run scripts from the matching directory:
 
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Start the development server (Nodemon for the backend, Vite for the frontend|
-| `npm start` | Start the backend in production mode |
-| `npm run build` | Build the frontend for production |
-| `npm run preview` | Preview the production frontend build |
-| `npm run lint` | Run the frontend Oxlint checks |
-
-## API
-
-All routes are served under `/api`.
-
-| Method | Endpoint | Description | Authentication |
-| --- | --- | --- | --- |
-| `GET` | `/health` | Check that the API is running | No |
-| `POST` | `/auth/register` | Register an account | No |
-| `POST` | `/auth/login` | Sign in | No |
-| `POST` | `/auth/logout` | Sign out | No |
-| `GET` | `/auth/profile` | Get the signed-in user's profile | Yes |
-| `POST` | `/ai/ask` | Ask the AI study assistant | Yes |
-
-The AI endpoint accepts JSON such as `{"question":"Explain photosynthesis"}` and returns an `answer` in its JSON response. Authentication uses an HTTP-only cookie; browser requests should include credentials.
+| Directory | Command | Purpose |
+| --- | --- | --- |
+| `backend` | `npm run dev` | Start the API with Nodemon |
+| `backend` | `npm start` | Start the API with Node.js |
+| `frontend` | `npm run dev` | Start the Vite development server |
+| `frontend` | `npm run build` | Build the frontend for production |
+| `frontend` | `npm run preview` | Preview the production build locally |
+| `frontend` | `npm run lint` | Run Oxlint |
 
 ## Troubleshooting
 
-- **MongoDB connection fails:** Check that MongoDB is running and `MONGODB_URI` is correct.
-- **Browser reports a CORS error:** Set `CLIENT_URL` to the exact origin serving the frontend, including its scheme and port.
-- **AI request fails:** Check that `GROQ_API_KEY` is valid and that the provider is available. Provider rate limits or temporary outages can cause requests to fail; try again later.
-- **Frontend cannot reach the API:** Confirm the backend is running and `VITE_API_URL` points to its `/api` base URL. Restart Vite after changing frontend environment variables.
+- **MongoDB connection fails:** Check that MongoDB is reachable and `MONGODB_URI` is correct.
+- **Browser reports a CORS error:** Set `CLIENT_URL` to the exact frontend origin, including scheme and port, then restart the backend.
+- **AI requests fail:** Confirm the required provider API key is present in `backend/.env` and that the provider account is available.
+- **Frontend cannot reach the API:** Check `VITE_API_URL`, ensure the backend is running, and restart Vite after changing frontend environment variables.
