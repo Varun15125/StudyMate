@@ -16,10 +16,13 @@
   box-sizing: border-box;
 }
 
+html,
 body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 button,
@@ -38,6 +41,8 @@ button {
 
 .app-shell {
   min-height: 100vh;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 .sidebar {
@@ -204,6 +209,8 @@ button {
 .main-shell {
   min-height: 100vh;
   margin-left: 250px;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 .topbar {
@@ -777,6 +784,156 @@ button {
   line-height: 1.5;
 }
 
+/* AI Tutor Response */
+.assistant-answer {
+  margin-top: 22px;
+  padding: 20px;
+  background: #faf8ff;
+  border: 1px solid #e8defa;
+  border-radius: 14px;
+  color: #30264a;
+  overflow-wrap: anywhere;
+}
+
+.assistant-answer-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 16px;
+  color: #7950c8;
+}
+
+.assistant-answer-heading h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.assistant-answer-content {
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.assistant-answer-content h1,
+.assistant-answer-content h2,
+.assistant-answer-content h3 {
+  margin: 20px 0 10px;
+  color: #49336e;
+  font-weight: 700;
+}
+
+.assistant-answer-content h1 {
+  font-size: 21px;
+}
+
+.assistant-answer-content h2 {
+  font-size: 18px;
+}
+
+.assistant-answer-content h3 {
+  font-size: 16px;
+}
+
+.assistant-answer-content p {
+  margin: 10px 0;
+}
+
+.assistant-answer-content ul,
+.assistant-answer-content ol {
+  padding-left: 24px;
+  margin: 10px 0;
+}
+
+.assistant-answer-content li {
+  margin: 5px 0;
+}
+
+.assistant-answer-content strong {
+  color: #49336e;
+}
+
+.assistant-answer-content blockquote {
+  margin: 14px 0;
+  padding: 10px 16px;
+  border-left: 4px solid #9874d8;
+  background: #f1ebfc;
+  border-radius: 6px;
+}
+
+.assistant-answer-content pre {
+  margin: 14px 0;
+  padding: 16px;
+  background: #211b32;
+  color: #f5f1ff;
+  border-radius: 10px;
+  overflow-x: auto;
+}
+
+.assistant-answer-content pre code {
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.assistant-answer-content :not(pre)>code {
+  padding: 3px 6px;
+  background: #eee7fa;
+  border-radius: 5px;
+  color: #7045ad;
+  font-size: 13px;
+}
+
+.assistant-answer-content table {
+  width: 100%;
+  margin: 16px 0;
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+}
+
+.assistant-answer-content th,
+.assistant-answer-content td {
+  padding: 10px 12px;
+  border: 1px solid #e6def2;
+  text-align: left;
+}
+
+.assistant-answer-content th {
+  background: #eee7fa;
+  color: #49336e;
+}
+
+.assistant-answer-content a {
+  color: #7950c8;
+  text-decoration: underline;
+}
+
+.assistant-loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  color: #7950c8;
+  font-size: 13px;
+}
+
+.assistant-error {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #fff0f0;
+  color: #b42318;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .assistant-answer {
+    padding: 14px;
+  }
+
+  .assistant-answer-content {
+    font-size: 13px;
+  }
+}
+
 @media (min-width: 1500px) {
   .main-content {
     padding-right: 56px;
@@ -811,7 +968,9 @@ button {
 @media (max-width: 760px) {
   .sidebar {
     position: static;
-    width: auto;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     height: auto;
     padding: 13px 17px;
     border-right: 0;
@@ -829,6 +988,8 @@ button {
 
   .sidebar-nav {
     display: flex;
+    min-width: 0;
+    max-width: 100%;
     gap: 4px;
     margin-top: 12px;
     overflow-x: auto;
@@ -852,11 +1013,30 @@ button {
 
   .topbar {
     height: 57px;
-    padding: 0 17px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0 14px;
+    gap: 8px;
+  }
+
+  .breadcrumb {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .breadcrumb strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .topbar-actions {
+    flex: 0 0 auto;
+    gap: 6px;
   }
 
   .search-box {
-    width: min(42vw, 210px);
+    width: clamp(110px, 34vw, 190px);
   }
 
   .search-box kbd {
@@ -865,6 +1045,12 @@ button {
 
   .main-content {
     padding: 20px 17px 35px;
+  }
+
+  .welcome-section,
+  .assistant-panel {
+    min-width: 0;
+    max-width: 100%;
   }
 
   .welcome-section {

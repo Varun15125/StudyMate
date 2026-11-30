@@ -5,47 +5,67 @@ import {
   LayoutDashboard,
   Settings,
   Sparkles,
-  ChartNoAxesColumn,
+  CalendarDays,
   GraduationCap,
   ChevronRight,
+  LogOut,
+  UserRound,
 } from "lucide-react";
+
+import { NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext.jsx";
 
 const navigation = [
   {
     label: "Dashboard",
     icon: LayoutDashboard,
-    href: "#dashboard",
-    active: true,
-  },
-  {
-    label: "My Learning",
-    icon: BookOpen,
-    href: "#learning",
-  },
-  {
-    label: "My Documents",
-    icon: FileText,
-    href: "#documents",
+    href: "/",
   },
   {
     label: "AI Assistant",
     icon: Sparkles,
-    href: "#assistant",
+    href: "/ai-assistant",
   },
   {
-    label: "Analytics",
-    icon: ChartNoAxesColumn,
-    href: "#analytics",
+    label: "My Documents",
+    icon: FileText,
+    href: "/documents",
+  },
+  {
+    label: "Study Plans",
+    icon: CalendarDays,
+    href: "/study-plans",
   },
 ];
 
 function Sidebar() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      navigate("/login", { replace: true });
+    } catch (error) {
+      console.error("Logout failed:", error.message);
+    }
+  };
+
+  const userName = user?.name || "Student Name";
+
+  const initials = userName
+    .split(" ")
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
   return (
     <aside className="sidebar">
       {/* Brand */}
-      <a
+      <NavLink
+        to="/"
         className="brand"
-        href="#dashboard"
         aria-label="StudyMate AI home"
       >
         <span className="brand-icon">
@@ -55,35 +75,42 @@ function Sidebar() {
         <span className="brand-name">
           StudyMate<span className="brand-accent"> AI</span>
         </span>
-      </a>
+      </NavLink>
 
-      {/* Navigation */}
+      {/* Main Navigation */}
       <div className="sidebar-label">WORKSPACE</div>
 
       <nav className="sidebar-nav" aria-label="Main navigation">
-        {navigation.map(({ label, icon: Icon, href, active }) => (
-          <a
+        {navigation.map(({ label, icon: Icon, href }) => (
+          <NavLink
             key={label}
-            className={`nav-link${active ? " active" : ""}`}
-            href={href}
-            aria-current={active ? "page" : undefined}
+            to={href}
+            end={href === "/"}
+            className={({ isActive }) =>
+              `nav-link${isActive ? " active" : ""}`
+            }
           >
             <Icon size={19} strokeWidth={1.8} />
             <span>{label}</span>
-          </a>
+          </NavLink>
         ))}
       </nav>
 
-      {/* Bottom section */}
+      {/* Bottom Section */}
       <div className="sidebar-bottom">
         <div className="sidebar-label">PREFERENCES</div>
 
-        <a className="nav-link" href="#settings">
+        <NavLink
+          to="/profile"
+          className={({ isActive }) =>
+            `nav-link${isActive ? " active" : ""}`
+          }
+        >
           <Settings size={19} strokeWidth={1.8} />
-          <span>Settings</span>
-        </a>
+          <span>Profile & Settings</span>
+        </NavLink>
 
-        {/* Study plan card */}
+        {/* Study Plan Card */}
         <div className="plan-card">
           <span className="plan-icon">
             <Sparkles size={17} />
@@ -95,24 +122,30 @@ function Sidebar() {
             Stay consistent and achieve your learning goals.
           </span>
 
-          <a href="#learning">
-            Explore learning
+          <NavLink to="/study-plans">
+            Explore study plans
             <ChevronRight size={14} />
-          </a>
+          </NavLink>
         </div>
 
-        {/* User profile */}
+        {/* User Profile */}
         <div className="sidebar-user">
-          <span className="avatar">ST</span>
+          <span className="avatar">{initials}</span>
 
           <span className="user-copy">
-            <strong>Student Name</strong>
-            <small>Student account</small>
+            <strong>{userName}</strong>
+            <small>{user?.email || "Student account"}</small>
           </span>
 
-          <span className="user-menu" aria-hidden="true">
-            ···
-          </span>
+          <button
+            type="button"
+            className="user-menu"
+            onClick={handleLogout}
+            title="Log out"
+            aria-label="Log out"
+          >
+            <LogOut size={18} />
+          </button>
         </div>
       </div>
     </aside>

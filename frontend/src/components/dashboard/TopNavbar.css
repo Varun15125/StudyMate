@@ -1,0 +1,120 @@
+.top-navbar {
+    width: 100%;
+    min-height: 82px;
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: #ffffff;
+    border: 1px solid #eee9f5;
+    border-radius: 16px;
+    margin-bottom: 24px;
+}
+
+.top-navbar-title h2 {
+    margin: 0;
+    color: #30234a;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.top-navbar-title p {
+    margin: 5px 0 0;
+    color: #8b8299;
+    font-size: 13px;
+}
+
+.top-navbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.top-navbar-icon {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #eee9f5;
+    border-radius: 11px;
+    background: #faf8fd;
+    color: #69518e;
+    cursor: pointer;
+}
+
+.top-navbar-icon:hover {
+    background: #f0eafa;
+}
+
+.top-navbar-profile {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 5px 10px 5px 5px;
+    border: 1px solid #eee9f5;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #493477;
+    cursor: pointer;
+}
+
+.top-navbar-avatar {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: #eee7fa;
+    color: #6846a5;
+    font-weight: 700;
+}
+
+.top-navbar-user-name {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+@media (max-width: 600px) {
+    .top-navbar {
+        padding: 14px;
+        min-height: 70px;
+    }
+
+    .top-navbar-title h2 {
+        font-size: 16px;
+    }
+
+    .top-navbar-title p,
+    .top-navbar-user-name {
+        display: none;
+    }
+
+    .top-navbar-actions {
+        gap: 8px;
+    }
+}
+
+.top-navbar-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.top-navbar-back {
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #eee9f5;
+    border-radius: 11px;
+    background: #faf8fd;
+    color: #69518e;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.top-navbar-back:hover {
+    background: #f0eafa;
+    color: #493477;
+}

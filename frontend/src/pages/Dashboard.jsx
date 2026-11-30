@@ -1,7 +1,7 @@
 import AIAssistant from "../components/dashboard/AIAssistant.jsx";
 import RecentDocuments from "../components/dashboard/RecentDocuments.jsx";
 import StatsCards from "../components/dashboard/StatsCards.jsx";
-import WelcomeSection from "../components/dashboard/WelcomeSection.jsx";
+import WelcomeSection from "../components/WelcomeSection.jsx";
 import DashboardLayout from "../components/layout/DashboardLayout.jsx";
 
 function Dashboard() {

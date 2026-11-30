@@ -7,6 +7,9 @@ import cookieParser from "cookie-parser";
 import rateLimit from "express-rate-limit";
 import "dotenv/config";
 
+import authRoutes from "./routes/authRoutes.js";
+import aiRoutes from "./routes/aiRoutes.js";
+
 const app = express();
 
 // Security headers
@@ -30,7 +33,7 @@ if (process.env.NODE_ENV === "development") {
   app.use(morgan("dev"));
 }
 
-// Basic API rate limiting
+// API rate limiting
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 100,
@@ -47,5 +50,11 @@ app.get("/api/health", (req, res) => {
     message: "StudyMate AI API is running",
   });
 });
+
+// Authentication routes
+app.use("/api/auth", authRoutes);
+
+// AI tutor routes
+app.use("/api/ai", aiRoutes);
 
 export default app;
