@@ -1,5 +1,6 @@
+
 import TopNavbar from "../components/dashboard/TopNavbar.jsx";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
     Plus,
     CalendarDays,
@@ -12,80 +13,184 @@ import {
 
 import "./StudyPlans.css";
 
+const API_URL =
+    import.meta.env.VITE_API_URL || "http://localhost:5000/api";
+
 function StudyPlans() {
     const [plans, setPlans] = useState([]);
     const [showForm, setShowForm] = useState(false);
+
     const [title, setTitle] = useState("");
     const [subject, setSubject] = useState("");
     const [date, setDate] = useState("");
     const [duration, setDuration] = useState("60");
 
-    const handleCreatePlan = (event) => {
+    const [loading, setLoading] = useState(true);
+    const [submitting, setSubmitting] = useState(false);
+    const [error, setError] = useState("");
+    const [success, setSuccess] = useState("");
+
+    // Fetch study plans from backend
+    useEffect(() => {
+        const fetchPlans = async () => {
+            try {
+                setLoading(true);
+                setError("");
+
+                const response = await fetch(`${API_URL}/study-plans`, {
+                    method: "GET",
+                    credentials: "include",
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.message || "Unable to load study plans."
+                    );
+                }
+
+                setPlans(data.studyPlans || []);
+            } catch (err) {
+                setError(err.message || "Something went wrong.");
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchPlans();
+    }, []);
+
+    // Create a new study plan
+    const handleCreatePlan = async (event) => {
         event.preventDefault();
 
         if (!title.trim() || !subject.trim() || !date) return;
 
-        const newPlan = {
-            id: Date.now(),
-            title: title.trim(),
-            subject: subject.trim(),
-            date,
-            duration,
-            completed: false,
-        };
+        try {
+            setSubmitting(true);
+            setError("");
+            setSuccess("");
 
-        setPlans((previous) => [...previous, newPlan]);
-        setTitle("");
-        setSubject("");
-        setDate("");
-        setDuration("60");
-        setShowForm(false);
+            const response = await fetch(`${API_URL}/study-plans`, {
+                method: "POST",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    title: title.trim(),
+                    subject: subject.trim(),
+                    date,
+                    duration: Number(duration),
+                }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || "Unable to create study plan."
+                );
+            }
+
+            setPlans((previous) => [...previous, data.studyPlan]);
+
+            setTitle("");
+            setSubject("");
+            setDate("");
+            setDuration("60");
+            setShowForm(false);
+
+            setSuccess("Study plan created successfully.");
+        } catch (err) {
+            setError(err.message || "Something went wrong.");
+        } finally {
+            setSubmitting(false);
+        }
     };
 
-    const toggleComplete = (id) => {
-        setPlans((previous) =>
-            previous.map((plan) =>
-                plan.id === id
-                    ? { ...plan, completed: !plan.completed }
-                    : plan
-            )
-        );
+    // Update study plan completion status
+    const toggleComplete = async (id, completed) => {
+        try {
+            setError("");
+            setSuccess("");
+
+            const response = await fetch(`${API_URL}/study-plans/${id}`, {
+                method: "PATCH",
+                credentials: "include",
+                headers: {
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    completed: !completed,
+                }),
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || "Unable to update study plan."
+                );
+            }
+
+            setPlans((previous) =>
+                previous.map((plan) =>
+                    plan._id === id ? data.studyPlan : plan
+                )
+            );
+
+            setSuccess("Study plan updated successfully.");
+        } catch (err) {
+            setError(err.message || "Something went wrong.");
+        }
     };
 
-    const deletePlan = (id) => {
-        setPlans((previous) =>
-            previous.filter((plan) => plan.id !== id)
-        );
+    // Delete a study plan
+    const deletePlan = async (id) => {
+        try {
+            setError("");
+            setSuccess("");
+
+            const response = await fetch(`${API_URL}/study-plans/${id}`, {
+                method: "DELETE",
+                credentials: "include",
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || "Unable to delete study plan."
+                );
+            }
+
+            setPlans((previous) =>
+                previous.filter((plan) => plan._id !== id)
+            );
+
+            setSuccess("Study plan deleted successfully.");
+        } catch (err) {
+            setError(err.message || "Something went wrong.");
+        }
     };
 
     const completedCount = plans.filter(
         (plan) => plan.completed
     ).length;
 
+    const remainingCount = plans.length - completedCount;
+
     return (
         <main className="study-plans-page">
             <TopNavbar title="Study Plans" />
-            {/* <header className="study-plans-header">
-                <div>
-                    <span className="study-plans-eyebrow">
-                        PLAN YOUR PROGRESS
-                    </span>
-                    <h1>Study Plans</h1>
-                    <p>Build consistent habits and stay on track with your goals.</p>
-                </div>
-
-                <button
-                    className="create-plan-button"
-                    onClick={() => setShowForm((previous) => !previous)}
-                >
-                    <Plus size={18} />
-                    Create study plan
-                </button>
-            </header> */}
 
             <section className="study-plan-stats">
                 <div className="study-plan-stat">
-                    <span className="study-plan-stat-icon"><BookOpen /></span>
+                    <span className="study-plan-stat-icon">
+                        <BookOpen />
+                    </span>
                     <div>
                         <h3>{plans.length}</h3>
                         <p>Total tasks</p>
@@ -93,7 +198,9 @@ function StudyPlans() {
                 </div>
 
                 <div className="study-plan-stat">
-                    <span className="study-plan-stat-icon"><CheckCircle2 /></span>
+                    <span className="study-plan-stat-icon">
+                        <CheckCircle2 />
+                    </span>
                     <div>
                         <h3>{completedCount}</h3>
                         <p>Completed tasks</p>
@@ -101,13 +208,27 @@ function StudyPlans() {
                 </div>
 
                 <div className="study-plan-stat">
-                    <span className="study-plan-stat-icon"><Clock /></span>
+                    <span className="study-plan-stat-icon">
+                        <Clock />
+                    </span>
                     <div>
-                        <h3>{plans.filter((plan) => !plan.completed).length}</h3>
+                        <h3>{remainingCount}</h3>
                         <p>Remaining tasks</p>
                     </div>
                 </div>
             </section>
+
+            {error && (
+                <p className="study-plan-error" role="alert">
+                    {error}
+                </p>
+            )}
+
+            {success && (
+                <p className="study-plan-success" role="status">
+                    {success}
+                </p>
+            )}
 
             {showForm && (
                 <section className="study-plan-form-card">
@@ -167,12 +288,17 @@ function StudyPlans() {
                                 type="button"
                                 className="cancel-plan-button"
                                 onClick={() => setShowForm(false)}
+                                disabled={submitting}
                             >
                                 Cancel
                             </button>
 
-                            <button type="submit" className="save-plan-button">
-                                Save study plan
+                            <button
+                                type="submit"
+                                className="save-plan-button"
+                                disabled={submitting}
+                            >
+                                {submitting ? "Saving..." : "Save study plan"}
                             </button>
                         </div>
                     </form>
@@ -187,11 +313,19 @@ function StudyPlans() {
                     </div>
                 </div>
 
-                {plans.length === 0 ? (
+                {loading ? (
                     <div className="study-plans-empty">
-                        <span><CalendarDays size={32} /></span>
+                        <p>Loading your study plans...</p>
+                    </div>
+                ) : plans.length === 0 ? (
+                    <div className="study-plans-empty">
+                        <span>
+                            <CalendarDays size={32} />
+                        </span>
                         <h3>No study plans yet</h3>
-                        <p>Create your first study task and start organizing your learning.</p>
+                        <p>
+                            Create your first study task and start organizing your learning.
+                        </p>
                         <button onClick={() => setShowForm(true)}>
                             <Plus size={17} />
                             Create your first plan
@@ -201,14 +335,19 @@ function StudyPlans() {
                     <div className="study-plans-list">
                         {plans.map((plan) => (
                             <article
-                                className={`study-plan-item ${plan.completed ? "completed" : ""}`}
-                                key={plan.id}
+                                className={`study-plan-item ${plan.completed ? "completed" : ""
+                                    }`}
+                                key={plan._id}
                             >
                                 <button
                                     className="plan-complete-button"
-                                    onClick={() => toggleComplete(plan.id)}
+                                    onClick={() =>
+                                        toggleComplete(plan._id, plan.completed)
+                                    }
                                     aria-label={
-                                        plan.completed ? "Mark as incomplete" : "Mark as completed"
+                                        plan.completed
+                                            ? "Mark as incomplete"
+                                            : "Mark as completed"
                                     }
                                 >
                                     {plan.completed ? (
@@ -221,15 +360,22 @@ function StudyPlans() {
                                 <div className="study-plan-details">
                                     <h3>{plan.title}</h3>
                                     <p>{plan.subject}</p>
+
                                     <div className="study-plan-meta">
-                                        <span><CalendarDays size={14} /> {plan.date}</span>
-                                        <span><Clock size={14} /> {plan.duration} min</span>
+                                        <span>
+                                            <CalendarDays size={14} />
+                                            {plan.date}
+                                        </span>
+                                        <span>
+                                            <Clock size={14} />
+                                            {plan.duration} min
+                                        </span>
                                     </div>
                                 </div>
 
                                 <button
                                     className="delete-plan-button"
-                                    onClick={() => deletePlan(plan.id)}
+                                    onClick={() => deletePlan(plan._id)}
                                     aria-label="Delete study plan"
                                 >
                                     <Trash2 size={18} />

@@ -9,6 +9,9 @@ import "dotenv/config";
 
 import authRoutes from "./routes/authRoutes.js";
 import aiRoutes from "./routes/aiRoutes.js";
+import documentRoutes from "./routes/documentRoutes.js";
+import studyPlanRoutes from "./routes/studyPlanRoutes.js";
+import topicRoutes from "./routes/topicRoutes.js";
 
 const app = express();
 
@@ -42,6 +45,7 @@ const apiLimiter = rateLimit({
 });
 
 app.use("/api", apiLimiter);
+app.use("/api/topics", topicRoutes);
 
 // Health check
 app.get("/api/health", (req, res) => {
@@ -57,4 +61,38 @@ app.use("/api/auth", authRoutes);
 // AI tutor routes
 app.use("/api/ai", aiRoutes);
 
+
+
+// Document management routes
+app.use("/api/documents", documentRoutes);
+
+// Study plans routes
+app.use("/api/study-plans", studyPlanRoutes);
+
+// Handle document upload errors
+app.use((err, req, res, next) => {
+  if (err instanceof Error && err.name === "MulterError") {
+    if (err.code === "LIMIT_FILE_SIZE") {
+      return res.status(413).json({
+        success: false,
+        message: "File size must not exceed 3 MB.",
+      });
+    }
+
+    return res.status(400).json({
+      success: false,
+      message: err.message,
+    });
+  }
+
+  // Handle unsupported file types
+  if (err.message?.startsWith("Invalid file type")) {
+    return res.status(400).json({
+      success: false,
+      message: err.message,
+    });
+  }
+
+  next(err);
+});
 export default app;

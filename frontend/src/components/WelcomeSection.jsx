@@ -1,19 +1,14 @@
 
-import {
-  ArrowRight,
-  CalendarDays,
-  ChevronDown,
-  Plus,
-} from "lucide-react";
-
+import { ArrowRight, Plus } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { useState } from "react";
 
 function WelcomeSection() {
   const { user } = useAuth();
 
-  const userName = user?.name?.split(" ")[0] || "Student";
+  const [currentHour] = useState(new Date().getHours());
 
-  const currentHour = new Date().getHours();
+  const userName = user?.name?.split(" ")[0] || "Student";
 
   const greeting =
     currentHour < 12
@@ -30,7 +25,7 @@ function WelcomeSection() {
         </div>
 
         <h1>
-          {greeting}, {userName} <span aria-hidden="true">☀️</span>
+          {greeting}, {userName} <span aria-hidden="true"></span>
         </h1>
 
         <p>
@@ -38,36 +33,14 @@ function WelcomeSection() {
         </p>
 
         <div className="welcome-actions">
-          <a className="button button-primary" href="#ai-tutor">
+          <a className="button button-primary" href="/ai-assistant">
             <Plus size={17} /> Start studying
           </a>
 
-          <a className="button button-quiet" href="#study-plans">
+          <a className="button button-quiet" href="/study-plans">
             View study plan <ArrowRight size={16} />
           </a>
         </div>
-      </div>
-
-      <div className="week-card">
-        <div className="week-card-top">
-          <span>
-            <CalendarDays size={16} /> THIS WEEK
-          </span>
-
-          <button type="button" aria-label="Choose week">
-            <ChevronDown size={16} />
-          </button>
-        </div>
-
-        <strong>
-          4 <small>/ 5 days</small>
-        </strong>
-
-        <div className="week-progress">
-          <span />
-        </div>
-
-        <p>You’re one day away from your weekly goal!</p>
       </div>
     </section>
   );

@@ -10,6 +10,7 @@ import StudyPlans from "./pages/StudyPlans.jsx";
 import Profile from "./pages/Profile.jsx";
 
 import { useAuth } from "./context/AuthContext";
+import Topics from "./pages/Topics.jsx";
 
 function ProtectedRoute({ children }) {
   const { user, authLoading } = useAuth();
@@ -103,10 +104,12 @@ function App() {
           </GuestRoute>
         }
       />
+      <Route path="/topics" element={<Topics />} />
 
       {/* Unknown routes */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+
   );
 }
 

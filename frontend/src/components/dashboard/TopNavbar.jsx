@@ -42,23 +42,23 @@ function TopNavbar({ title }) {
             </div>
 
             <div className="top-navbar-actions">
-                <button
+                {/* <button
                     type="button"
                     className="top-navbar-icon"
                     aria-label="Search"
                     title="Search"
                 >
                     <Search size={19} />
-                </button>
+                </button> */}
 
-                <button
+                {/* <button
                     type="button"
                     className="top-navbar-icon"
                     aria-label="Notifications"
                     title="Notifications"
                 >
                     <Bell size={19} />
-                </button>
+                </button> */}
 
                 <button
                     type="button"
