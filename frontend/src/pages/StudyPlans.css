@@ -322,3 +322,152 @@
         grid-template-columns: 1fr;
     }
 }
+
+/* Study plan heading */
+.study-plan-task-heading {
+    margin-top: 8px;
+}
+
+.study-plan-task-heading h3 {
+    margin: 0 0 5px;
+    color: #28243b;
+    font-size: 15px;
+}
+
+.study-plan-task-heading p {
+    margin: 0;
+    color: #858197;
+    font-size: 12px;
+}
+
+/* Multiple subject and task input rows */
+.study-plan-task-form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    align-items: end;
+    gap: 12px;
+    padding: 15px;
+    border: 1px solid #eeeaf6;
+    border-radius: 11px;
+    background: #fbfaff;
+}
+
+.remove-study-task-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 42px;
+    border: none;
+    border-radius: 9px;
+    background: #fff0f0;
+    color: #df5555;
+    cursor: pointer;
+}
+
+.remove-study-task-button:hover {
+    background: #ffe1e1;
+}
+
+/* Add another task */
+.add-study-task-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-start;
+    gap: 7px;
+    padding: 10px 14px;
+    border: 1px dashed #8062d6;
+    border-radius: 9px;
+    background: #f7f3ff;
+    color: #8062d6;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.add-study-task-button:hover {
+    background: #eee7ff;
+}
+
+/* Study plan section heading */
+.study-plans-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.study-plans-section-heading .save-plan-button {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+/* Individual tasks inside a study plan */
+.study-plan-task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.study-plan-task-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    border: 1px solid #eeeaf6;
+    border-radius: 10px;
+    background: #fbfaff;
+}
+
+.study-plan-task-item .plan-complete-button {
+    width: 30px;
+    height: 30px;
+}
+
+.study-plan-task-item strong {
+    display: block;
+    margin-bottom: 4px;
+    color: #514c62;
+    font-size: 13px;
+}
+
+.study-plan-task-item p {
+    margin: 0;
+    color: #858197;
+    font-size: 12px;
+}
+
+.study-plan-task-item.completed {
+    background: #f5fbf7;
+    border-color: #dcefe3;
+}
+
+.study-plan-task-item.completed strong,
+.study-plan-task-item.completed p {
+    color: #9994a5;
+    text-decoration: line-through;
+}
+
+.study-plan-task-item.completed .plan-complete-button {
+    color: #3b9c74;
+}
+
+/* Responsive layout */
+@media (max-width: 700px) {
+    .study-plan-task-form-row {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .remove-study-task-button {
+        width: 100%;
+    }
+
+    .study-plans-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

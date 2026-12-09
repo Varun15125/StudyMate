@@ -101,23 +101,7 @@ function Sidebar() {
           </NavLink>
         ))}
       </nav>
-      {/* Study Plan Card */}
-      <div className="plan-card">
-        <span className="plan-icon">
-          <Sparkles size={17} />
-        </span>
 
-        <strong>Keep learning</strong>
-
-        <span>
-          Stay consistent and achieve your learning goals.
-        </span>
-
-        <NavLink to="/study-plans">
-          Explore study plans
-          <ChevronRight size={14} />
-        </NavLink>
-      </div>
 
       {/* Bottom Section */}
       <div className="sidebar-bottom">
@@ -133,7 +117,23 @@ function Sidebar() {
           <span>Profile & Settings</span>
         </NavLink>
 
+        {/* Study Plan Card */}
+        <div className="plan-card">
+          <span className="plan-icon">
+            <Sparkles size={17} />
+          </span>
 
+          <strong>Keep learning</strong>
+
+          <span>
+            Stay consistent and achieve your learning goals.
+          </span>
+
+          <NavLink to="/study-plans">
+            Explore study plans
+            <ChevronRight size={14} />
+          </NavLink>
+        </div>
 
         {/* User Profile
         <div className="sidebar-user">
@@ -154,6 +154,11 @@ function Sidebar() {
             <LogOut size={18} />
           </button>
         </div> */}
+
+        <div className="sidebar-developer-name">
+          Developer Varun Londhe
+        </div>
+
       </div>
     </aside>
   );

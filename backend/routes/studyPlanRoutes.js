@@ -6,7 +6,7 @@ import protect from "../middleware/authMiddleware.js";
 import {
   createStudyPlan,
   getStudyPlans,
-  updateStudyPlan,
+  updateStudyTask,
   deleteStudyPlan,
 } from "../controllers/studyPlanController.js";
 
@@ -21,8 +21,8 @@ router.post("/", createStudyPlan);
 // Retrieve all study plans
 router.get("/", getStudyPlans);
 
-// Update completion status
-router.patch("/:id", updateStudyPlan);
+// Update an individual task's completion status
+router.patch("/:id/tasks/:taskId", updateStudyTask);
 
 // Delete a study plan
 router.delete("/:id", deleteStudyPlan);

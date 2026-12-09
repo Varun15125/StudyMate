@@ -1,6 +1,27 @@
 
 import mongoose from "mongoose";
 
+const taskSchema = new mongoose.Schema({
+  subject: {
+    type: String,
+    required: true,
+    trim: true,
+    maxlength: 100,
+  },
+
+  title: {
+    type: String,
+    required: true,
+    trim: true,
+    maxlength: 150,
+  },
+
+  completed: {
+    type: Boolean,
+    default: false,
+  },
+});
+
 const studyPlanSchema = new mongoose.Schema(
   {
     user: {
@@ -17,11 +38,16 @@ const studyPlanSchema = new mongoose.Schema(
       maxlength: 150,
     },
 
+    // Kept for compatibility with existing study plans
     subject: {
       type: String,
-      required: true,
       trim: true,
       maxlength: 100,
+    },
+
+    tasks: {
+      type: [taskSchema],
+      default: [],
     },
 
     date: {

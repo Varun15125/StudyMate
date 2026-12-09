@@ -1129,3 +1129,13 @@ button {
     font-size: 8px;
   }
 }
+
+.sidebar-developer-name {
+  margin-top: 20px;
+  padding: 15px 10px 5px;
+  border-top: 1px solid #eeeaf6;
+  color: #858197;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}

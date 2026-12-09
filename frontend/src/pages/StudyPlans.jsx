@@ -9,6 +9,7 @@ import {
     Trash2,
     CheckCircle2,
     Circle,
+    X,
 } from "lucide-react";
 
 import "./StudyPlans.css";
@@ -21,7 +22,9 @@ function StudyPlans() {
     const [showForm, setShowForm] = useState(false);
 
     const [title, setTitle] = useState("");
-    const [subject, setSubject] = useState("");
+    const [tasks, setTasks] = useState([
+        { subject: "", title: "" },
+    ]);
     const [date, setDate] = useState("");
     const [duration, setDuration] = useState("60");
 
@@ -30,7 +33,7 @@ function StudyPlans() {
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
 
-    // Fetch study plans from backend
+    // Fetch study plans
     useEffect(() => {
         const fetchPlans = async () => {
             try {
@@ -61,11 +64,54 @@ function StudyPlans() {
         fetchPlans();
     }, []);
 
-    // Create a new study plan
+    // Add another task row
+    const addTask = () => {
+        setTasks((previous) => [
+            ...previous,
+            { subject: "", title: "" },
+        ]);
+    };
+
+    // Update task input
+    const handleTaskChange = (index, field, value) => {
+        setTasks((previous) =>
+            previous.map((task, i) =>
+                i === index
+                    ? { ...task, [field]: value }
+                    : task
+            )
+        );
+    };
+
+    // Remove a task row
+    const removeTask = (index) => {
+        setTasks((previous) =>
+            previous.filter((_, i) => i !== index)
+        );
+    };
+
+    // Reset form
+    const resetForm = () => {
+        setTitle("");
+        setTasks([{ subject: "", title: "" }]);
+        setDate("");
+        setDuration("60");
+        setShowForm(false);
+    };
+
+    // Create study plan
     const handleCreatePlan = async (event) => {
         event.preventDefault();
 
-        if (!title.trim() || !subject.trim() || !date) return;
+        const validTasks = tasks.filter(
+            (task) =>
+                task.subject.trim() && task.title.trim()
+        );
+
+        if (!title.trim() || !date || validTasks.length === 0) {
+            setError("Please provide a plan title, date and at least one complete task.");
+            return;
+        }
 
         try {
             setSubmitting(true);
@@ -80,7 +126,10 @@ function StudyPlans() {
                 },
                 body: JSON.stringify({
                     title: title.trim(),
-                    subject: subject.trim(),
+                    tasks: validTasks.map((task) => ({
+                        subject: task.subject.trim(),
+                        title: task.title.trim(),
+                    })),
                     date,
                     duration: Number(duration),
                 }),
@@ -96,12 +145,7 @@ function StudyPlans() {
 
             setPlans((previous) => [...previous, data.studyPlan]);
 
-            setTitle("");
-            setSubject("");
-            setDate("");
-            setDuration("60");
-            setShowForm(false);
-
+            resetForm();
             setSuccess("Study plan created successfully.");
         } catch (err) {
             setError(err.message || "Something went wrong.");
@@ -110,44 +154,51 @@ function StudyPlans() {
         }
     };
 
-    // Update study plan completion status
-    const toggleComplete = async (id, completed) => {
+    // Update individual task completion
+    const toggleTaskComplete = async (
+        planId,
+        taskId,
+        completed
+    ) => {
         try {
             setError("");
             setSuccess("");
 
-            const response = await fetch(`${API_URL}/study-plans/${id}`, {
-                method: "PATCH",
-                credentials: "include",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({
-                    completed: !completed,
-                }),
-            });
+            const response = await fetch(
+                `${API_URL}/study-plans/${planId}/tasks/${taskId}`,
+                {
+                    method: "PATCH",
+                    credentials: "include",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        completed: !completed,
+                    }),
+                }
+            );
 
             const data = await response.json();
 
             if (!response.ok) {
                 throw new Error(
-                    data.message || "Unable to update study plan."
+                    data.message || "Unable to update study task."
                 );
             }
 
             setPlans((previous) =>
                 previous.map((plan) =>
-                    plan._id === id ? data.studyPlan : plan
+                    plan._id === planId ? data.studyPlan : plan
                 )
             );
 
-            setSuccess("Study plan updated successfully.");
+            setSuccess("Study task updated successfully.");
         } catch (err) {
             setError(err.message || "Something went wrong.");
         }
     };
 
-    // Delete a study plan
+    // Delete study plan
     const deletePlan = async (id) => {
         try {
             setError("");
@@ -176,11 +227,20 @@ function StudyPlans() {
         }
     };
 
-    const completedCount = plans.filter(
-        (plan) => plan.completed
-    ).length;
+    const totalTasks = plans.reduce(
+        (total, plan) =>
+            total + (plan.tasks?.length || 0),
+        0
+    );
 
-    const remainingCount = plans.length - completedCount;
+    const completedTasks = plans.reduce(
+        (total, plan) =>
+            total +
+            (plan.tasks?.filter((task) => task.completed).length || 0),
+        0
+    );
+
+    const remainingTasks = totalTasks - completedTasks;
 
     return (
         <main className="study-plans-page">
@@ -192,7 +252,7 @@ function StudyPlans() {
                         <BookOpen />
                     </span>
                     <div>
-                        <h3>{plans.length}</h3>
+                        <h3>{totalTasks}</h3>
                         <p>Total tasks</p>
                     </div>
                 </div>
@@ -202,7 +262,7 @@ function StudyPlans() {
                         <CheckCircle2 />
                     </span>
                     <div>
-                        <h3>{completedCount}</h3>
+                        <h3>{completedTasks}</h3>
                         <p>Completed tasks</p>
                     </div>
                 </div>
@@ -212,7 +272,7 @@ function StudyPlans() {
                         <Clock />
                     </span>
                     <div>
-                        <h3>{remainingCount}</h3>
+                        <h3>{remainingTasks}</h3>
                         <p>Remaining tasks</p>
                     </div>
                 </div>
@@ -232,30 +292,87 @@ function StudyPlans() {
 
             {showForm && (
                 <section className="study-plan-form-card">
-                    <h2>Create a new study task</h2>
+                    <h2>Create a new study plan</h2>
 
                     <form onSubmit={handleCreatePlan}>
                         <label>
-                            Task title
+                            Study plan title
                             <input
                                 type="text"
-                                placeholder="e.g. Revise digital electronics"
+                                placeholder="e.g. GATE ECE Preparation"
                                 value={title}
-                                onChange={(event) => setTitle(event.target.value)}
+                                onChange={(event) =>
+                                    setTitle(event.target.value)
+                                }
                                 required
                             />
                         </label>
 
-                        <label>
-                            Subject
-                            <input
-                                type="text"
-                                placeholder="e.g. Digital Electronics"
-                                value={subject}
-                                onChange={(event) => setSubject(event.target.value)}
-                                required
-                            />
-                        </label>
+                        <div className="study-plan-task-heading">
+                            <h3>Subjects and tasks</h3>
+                            <p>Add multiple subjects to this study plan.</p>
+                        </div>
+
+                        {tasks.map((task, index) => (
+                            <div
+                                className="study-plan-task-form-row"
+                                key={index}
+                            >
+                                <label>
+                                    Subject
+                                    <input
+                                        type="text"
+                                        placeholder="e.g. Digital Electronics"
+                                        value={task.subject}
+                                        onChange={(event) =>
+                                            handleTaskChange(
+                                                index,
+                                                "subject",
+                                                event.target.value
+                                            )
+                                        }
+                                        required
+                                    />
+                                </label>
+
+                                <label>
+                                    Task / Topic
+                                    <input
+                                        type="text"
+                                        placeholder="e.g. Boolean Algebra"
+                                        value={task.title}
+                                        onChange={(event) =>
+                                            handleTaskChange(
+                                                index,
+                                                "title",
+                                                event.target.value
+                                            )
+                                        }
+                                        required
+                                    />
+                                </label>
+
+                                {tasks.length > 1 && (
+                                    <button
+                                        type="button"
+                                        className="remove-study-task-button"
+                                        onClick={() => removeTask(index)}
+                                        aria-label="Remove task"
+                                    >
+                                        <X size={18} />
+                                    </button>
+                                )}
+                            </div>
+                        ))}
+
+                        <button
+                            type="button"
+                            className="add-study-task-button"
+                            onClick={addTask}
+                        >
+                            <Plus size={17} />
+                            Add another subject/task
+                        </button>
 
                         <div className="study-plan-form-row">
                             <label>
@@ -263,7 +380,9 @@ function StudyPlans() {
                                 <input
                                     type="date"
                                     value={date}
-                                    onChange={(event) => setDate(event.target.value)}
+                                    onChange={(event) =>
+                                        setDate(event.target.value)
+                                    }
                                     required
                                 />
                             </label>
@@ -272,7 +391,9 @@ function StudyPlans() {
                                 Duration
                                 <select
                                     value={duration}
-                                    onChange={(event) => setDuration(event.target.value)}
+                                    onChange={(event) =>
+                                        setDuration(event.target.value)
+                                    }
                                 >
                                     <option value="30">30 minutes</option>
                                     <option value="60">1 hour</option>
@@ -287,7 +408,7 @@ function StudyPlans() {
                             <button
                                 type="button"
                                 className="cancel-plan-button"
-                                onClick={() => setShowForm(false)}
+                                onClick={resetForm}
                                 disabled={submitting}
                             >
                                 Cancel
@@ -298,7 +419,9 @@ function StudyPlans() {
                                 className="save-plan-button"
                                 disabled={submitting}
                             >
-                                {submitting ? "Saving..." : "Save study plan"}
+                                {submitting
+                                    ? "Saving..."
+                                    : "Save study plan"}
                             </button>
                         </div>
                     </form>
@@ -311,6 +434,16 @@ function StudyPlans() {
                         <h2>Your study schedule</h2>
                         <p>Track your learning activities.</p>
                     </div>
+
+                    {!showForm && (
+                        <button
+                            className="save-plan-button"
+                            onClick={() => setShowForm(true)}
+                        >
+                            <Plus size={17} />
+                            Create study plan
+                        </button>
+                    )}
                 </div>
 
                 {loading ? (
@@ -324,7 +457,8 @@ function StudyPlans() {
                         </span>
                         <h3>No study plans yet</h3>
                         <p>
-                            Create your first study task and start organizing your learning.
+                            Create your first study plan and organize
+                            multiple subjects in one place.
                         </p>
                         <button onClick={() => setShowForm(true)}>
                             <Plus size={17} />
@@ -339,27 +473,8 @@ function StudyPlans() {
                                     }`}
                                 key={plan._id}
                             >
-                                <button
-                                    className="plan-complete-button"
-                                    onClick={() =>
-                                        toggleComplete(plan._id, plan.completed)
-                                    }
-                                    aria-label={
-                                        plan.completed
-                                            ? "Mark as incomplete"
-                                            : "Mark as completed"
-                                    }
-                                >
-                                    {plan.completed ? (
-                                        <CheckCircle2 size={23} />
-                                    ) : (
-                                        <Circle size={23} />
-                                    )}
-                                </button>
-
                                 <div className="study-plan-details">
                                     <h3>{plan.title}</h3>
-                                    <p>{plan.subject}</p>
 
                                     <div className="study-plan-meta">
                                         <span>
@@ -370,6 +485,47 @@ function StudyPlans() {
                                             <Clock size={14} />
                                             {plan.duration} min
                                         </span>
+                                    </div>
+
+                                    <div className="study-plan-task-list">
+                                        {(plan.tasks || []).map((task) => (
+                                            <div
+                                                className={`study-plan-task-item ${task.completed
+                                                    ? "completed"
+                                                    : ""
+                                                    }`}
+                                                key={task._id}
+                                            >
+                                                <button
+                                                    className="plan-complete-button"
+                                                    onClick={() =>
+                                                        toggleTaskComplete(
+                                                            plan._id,
+                                                            task._id,
+                                                            task.completed
+                                                        )
+                                                    }
+                                                    aria-label={
+                                                        task.completed
+                                                            ? "Mark task incomplete"
+                                                            : "Mark task completed"
+                                                    }
+                                                >
+                                                    {task.completed ? (
+                                                        <CheckCircle2 size={21} />
+                                                    ) : (
+                                                        <Circle size={21} />
+                                                    )}
+                                                </button>
+
+                                                <div>
+                                                    <strong>
+                                                        {task.subject}
+                                                    </strong>
+                                                    <p>{task.title}</p>
+                                                </div>
+                                            </div>
+                                        ))}
                                     </div>
                                 </div>
 

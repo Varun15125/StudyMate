@@ -1,22 +1,45 @@
 
 import StudyPlan from "../models/StudyPlan.js";
 
-// Create a study plan
+// Create a study plan with multiple tasks
 export const createStudyPlan = async (req, res) => {
   try {
-    const { title, subject, date, duration } = req.body;
+    const { title, tasks, date, duration } = req.body;
 
-    if (!title?.trim() || !subject?.trim() || !date || !duration) {
+    if (!title?.trim() || !date || !duration) {
       return res.status(400).json({
         success: false,
-        message: "Please provide title, subject, date and duration.",
+        message: "Please provide title, date and duration.",
+      });
+    }
+
+    if (!Array.isArray(tasks) || tasks.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Please add at least one task.",
+      });
+    }
+
+    const validTasks = tasks.every(
+      (task) =>
+        task.subject?.trim() &&
+        task.title?.trim()
+    );
+
+    if (!validTasks) {
+      return res.status(400).json({
+        success: false,
+        message: "Every task must have a subject and title.",
       });
     }
 
     const studyPlan = await StudyPlan.create({
       user: req.user.id,
       title: title.trim(),
-      subject: subject.trim(),
+      tasks: tasks.map((task) => ({
+        subject: task.subject.trim(),
+        title: task.title.trim(),
+      })),
       date,
       duration: Number(duration),
     });
@@ -58,10 +81,11 @@ export const getStudyPlans = async (req, res) => {
   }
 };
 
-// Update study plan completion status
-export const updateStudyPlan = async (req, res) => {
+// Update individual task completion
+export const updateStudyTask = async (req, res) => {
   try {
     const { completed } = req.body;
+    const { id, taskId } = req.params;
 
     if (typeof completed !== "boolean") {
       return res.status(400).json({
@@ -70,19 +94,10 @@ export const updateStudyPlan = async (req, res) => {
       });
     }
 
-    const studyPlan = await StudyPlan.findOneAndUpdate(
-      {
-        _id: req.params.id,
-        user: req.user.id,
-      },
-      {
-        completed,
-      },
-      {
-        new: true,
-        runValidators: true,
-      }
-    );
+    const studyPlan = await StudyPlan.findOne({
+      _id: id,
+      user: req.user.id,
+    });
 
     if (!studyPlan) {
       return res.status(404).json({
@@ -91,17 +106,35 @@ export const updateStudyPlan = async (req, res) => {
       });
     }
 
+    const task = studyPlan.tasks.id(taskId);
+
+    if (!task) {
+      return res.status(404).json({
+        success: false,
+        message: "Study task not found.",
+      });
+    }
+
+    task.completed = completed;
+
+    // Complete the plan when all tasks are completed
+    studyPlan.completed =
+      studyPlan.tasks.length > 0 &&
+      studyPlan.tasks.every((item) => item.completed);
+
+    await studyPlan.save();
+
     res.status(200).json({
       success: true,
-      message: "Study plan updated successfully.",
+      message: "Study task updated successfully.",
       studyPlan,
     });
   } catch (error) {
-    console.error("Update study plan error:", error);
+    console.error("Update study task error:", error);
 
     res.status(500).json({
       success: false,
-      message: "Unable to update study plan.",
+      message: "Unable to update study task.",
     });
   }
 };
